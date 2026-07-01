@@ -1,30 +1,18 @@
 {
   "name": "arrivals-board",
-  "version": "1.0.0",
-  "description": "A demonstration micro-site showcasing a JavaScript split-flap display animation library",
-  "main": "js/split-flap-library.js",
-  "scripts": {
-    "start": "python3 -m http.server 8000",
-    "dev": "python3 -m http.server 8000",
-    "test": "echo \"No tests specified yet\" && exit 0"
-  },
+  "version": "0.0.0",
+  "description": "A JavaScript library for split-flap display animations",
+  "type": "module",
+  "license": "MIT",
   "keywords": [
     "split-flap",
     "animation",
     "display",
-    "train",
-    "arrivals",
-    "javascript",
-    "library"
+    "solari",
+    "flip-board"
   ],
-  "author": "Your Name",
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/yourusername/arrivals-board.git"
-  },
-  "bugs": {
-    "url": "https://github.com/yourusername/arrivals-board/issues"
-  },
-  "homepage": "https://github.com/yourusername/arrivals-board#readme"
+  }
 }
