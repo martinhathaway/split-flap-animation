@@ -3,12 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Split-Flap Demo</title>
+  <title>Departures — Split-Flap Demo</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="stage">
-    <div class="board" aria-live="polite"></div>
+    <div class="departure-board" aria-live="polite">
+      <header class="departure-board__header">
+        <h1 class="departure-board__title">Departures</h1>
+        <div class="departure-board__labels">
+          <span class="departure-board__label departure-board__label--flight">Flight</span>
+          <span class="departure-board__label departure-board__label--destination">Destination</span>
+        </div>
+      </header>
+      <div class="departure-board__rows"></div>
+    </div>
   </main>
   <script src="demo.js"></script>
 </body>

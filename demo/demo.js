@@ -1,23 +1,54 @@
-const board = document.querySelector('.board');
+const BLANK = ' ';
+const alphabet = ` ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'}1234567890`;
+const FLIGHT_WIDTH = 7;
+const DESTINATION_WIDTH = 16;
+const ROW_COUNT = 6;
 
-const words = [
-  'ANNOUNCEMENT',
-  'NOTIFICATION',
-  'TRAINSTATION',
-  'DEPARTURETIME',
-  'ARRIVALBOARD',
+const pauseAfterBoardMs = 3500;
+const stepGapMs = 4;
+const flapStaggerMs = 34;
+const rowStaggerMs = flapStaggerMs / 2;
+const flipDurationMinMs = 15;
+const flipDurationMaxMs = 230;
+const tipDurationMs = 72;
+const minFallDurationMs = 21;
+
+const departureSets = [
+  [
+    { flight: 'QF 085', destination: 'HONG KONG' },
+    { flight: 'NZ 008', destination: 'AUCKLAND' },
+    { flight: 'CX 104', destination: 'KUALA LUMPUR' },
+    { flight: 'MH 148', destination: 'SINGAPORE' },
+    { flight: 'KL 412', destination: 'AMSTERDAM' },
+    { flight: 'AI 614', destination: 'MUMBAI' },
+  ],
+  [
+    { flight: 'BA 178', destination: 'LONDON' },
+    { flight: 'AF 459', destination: 'PARIS' },
+    { flight: 'LH 760', destination: 'FRANKFURT' },
+    { flight: 'EK 205', destination: 'DUBAI' },
+    { flight: 'SQ 321', destination: 'BANGKOK' },
+    { flight: 'JL 402', destination: 'TOKYO' },
+  ],
+  [
+    { flight: 'TK 198', destination: 'ISTANBUL' },
+    { flight: 'QR 908', destination: 'DOHA' },
+    { flight: 'EY 454', destination: 'ABU DHABI' },
+    { flight: 'CA 934', destination: 'BEIJING' },
+    { flight: 'KE 902', destination: 'SEOUL' },
+    { flight: 'TG 476', destination: 'BANGKOK' },
+  ],
 ];
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const pauseAfterWordMs = 2500;
-const stepGapMs = 5;
-const flapStaggerMs = 40;
-const flipDurationMinMs = 18;
-const flipDurationMaxMs = 270;
-const tipDurationMs = 85;
-const minFallDurationMs = 25;
+
+const rowsContainer = document.querySelector('.departure-board__rows');
+const departureBoard = document.querySelector('.departure-board');
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function padText(text, width) {
+  return text.toUpperCase().padEnd(width, BLANK);
 }
 
 function nextChar(char) {
@@ -65,22 +96,33 @@ function getFlipTiming(stepIndex, totalSteps) {
   return { durationMs, easing };
 }
 
+function setFlapChar(flap, char) {
+  const isBlank = char === BLANK;
+  flap.element.classList.toggle('flap--blank', isBlank);
+
+  const display = isBlank ? '' : char;
+  flap.staticTop.textContent = display;
+  flap.staticBottom.textContent = display;
+  flap.flipperFront.textContent = display;
+  flap.flipperBack.textContent = display;
+}
+
 function createFlap(char) {
   const flap = document.createElement('div');
   flap.className = 'flap';
   flap.innerHTML = `
     <div class="flap-half flap-static flap-top">
-      <span class="flap-char">${char}</span>
+      <span class="flap-char"></span>
     </div>
     <div class="flap-half flap-static flap-bottom">
-      <span class="flap-char">${char}</span>
+      <span class="flap-char"></span>
     </div>
     <div class="flap-flipper">
       <div class="flap-face flap-face-front">
-        <span class="flap-char">${char}</span>
+        <span class="flap-char"></span>
       </div>
       <div class="flap-face flap-face-back">
-        <span class="flap-char">${char}</span>
+        <span class="flap-char"></span>
       </div>
     </div>
     <div class="flap-divider" aria-hidden="true"></div>
@@ -92,24 +134,35 @@ function createFlap(char) {
   const flipperFront = flap.querySelector('.flap-face-front .flap-char');
   const flipperBack = flap.querySelector('.flap-face-back .flap-char');
 
-  let isFlipping = false;
+  const flapApi = {
+    element: flap,
+    staticTop,
+    staticBottom,
+    flipperFront,
+    flipperBack,
+    isFlipping: false,
+  };
 
-  function getChar() {
-    return staticTop.textContent;
-  }
+  setFlapChar(flapApi, char);
 
-  function flipTo(toChar, durationMs = flipDurationMaxMs, easing = 'ease-in') {
-    const fromChar = getChar();
+  flapApi.getChar = () => (flapApi.staticTop.textContent === '' ? BLANK : flapApi.staticTop.textContent);
 
-    if (isFlipping || fromChar === toChar) {
+  flapApi.flipTo = (toChar, durationMs = flipDurationMaxMs, easing = 'ease-in') => {
+    const fromChar = flapApi.getChar();
+
+    if (flapApi.isFlipping || fromChar === toChar) {
       return Promise.resolve();
     }
 
-    isFlipping = true;
+    flapApi.isFlipping = true;
 
-    flipperFront.textContent = fromChar;
-    flipperBack.textContent = toChar;
-    staticTop.textContent = toChar;
+    const fromDisplay = fromChar === BLANK ? '' : fromChar;
+    const toDisplay = toChar === BLANK ? '' : toChar;
+
+    flapApi.element.classList.toggle('flap--blank', toChar === BLANK);
+    flapApi.flipperFront.textContent = fromDisplay;
+    flapApi.flipperBack.textContent = toDisplay;
+    flapApi.staticTop.textContent = toDisplay;
 
     flipper.getAnimations().forEach((animation) => animation.cancel());
     flipper.style.transform = 'rotateX(0deg)';
@@ -135,41 +188,85 @@ function createFlap(char) {
       .then(() => {
         flipper.getAnimations().forEach((animation) => animation.cancel());
         flipper.style.transform = '';
-
-        staticBottom.textContent = toChar;
-        flipperFront.textContent = toChar;
-        flipperBack.textContent = toChar;
-
-        isFlipping = false;
+        setFlapChar(flapApi, toChar);
+        flapApi.isFlipping = false;
+      })
+      .catch(() => {
+        flipper.getAnimations().forEach((animation) => animation.cancel());
+        flipper.style.transform = '';
+        setFlapChar(flapApi, toChar);
+        flapApi.isFlipping = false;
       });
+  };
+
+  return flapApi;
+}
+
+function createBlankRow() {
+  const row = document.createElement('div');
+  row.className = 'board-row';
+
+  const flightFlaps = document.createElement('div');
+  flightFlaps.className = 'board-row__flaps board-row__flaps--flight';
+
+  const destinationFlaps = document.createElement('div');
+  destinationFlaps.className = 'board-row__flaps board-row__flaps--destination';
+
+  const flaps = [];
+
+  for (let index = 0; index < FLIGHT_WIDTH + DESTINATION_WIDTH; index += 1) {
+    const flap = createFlap(BLANK);
+    if (index < FLIGHT_WIDTH) {
+      flightFlaps.appendChild(flap.element);
+    } else {
+      destinationFlaps.appendChild(flap.element);
+    }
+    flaps.push(flap);
   }
 
-  return { element: flap, getChar, flipTo };
+  row.appendChild(flightFlaps);
+  row.appendChild(destinationFlaps);
+  rowsContainer.appendChild(row);
+
+  const blankRow = padText('', FLIGHT_WIDTH) + padText('', DESTINATION_WIDTH);
+
+  return {
+    element: row,
+    flaps,
+    targetText: blankRow,
+  };
 }
 
-const flaps = words[0].split('').map((char) => {
-  const flap = createFlap(char);
-  board.appendChild(flap.element);
-  return flap;
-});
+function buildBoard() {
+  rowsContainer.replaceChildren();
+  return Array.from({ length: ROW_COUNT }, () => createBlankRow());
+}
 
-let wordIndex = 0;
+let rows = buildBoard();
+let boardIndex = 0;
 let isCycling = false;
 
-function updateBoardLabel(word) {
-  board.setAttribute('aria-label', `Split-flap display showing ${word}`);
+function updateBoardLabel(departures) {
+  const summary = departures
+    .map((entry) => `${entry.flight} to ${entry.destination}`)
+    .join(', ');
+  departureBoard.setAttribute('aria-label', `Departures board showing ${summary}`);
 }
 
-async function flipToWord(targetWord) {
-  const targets = targetWord.split('');
-  const journeys = flaps.map((flap, index) => ({
+function getFlapStaggerDelay(rowIndex, flapIndex) {
+  return flapIndex * flapStaggerMs + rowIndex * rowStaggerMs;
+}
+
+async function flipRowToText(row, targetText, rowIndex) {
+  const targets = targetText.split('');
+  const journeys = row.flaps.map((flap, index) => ({
     totalSteps: stepsToTarget(flap.getChar(), targets[index]),
     currentStep: 0,
   }));
 
-  while (flaps.some((flap, index) => flap.getChar() !== targets[index])) {
+  while (row.flaps.some((flap, index) => flap.getChar() !== targets[index])) {
     await Promise.all(
-      flaps.map((flap, index) => {
+      row.flaps.map((flap, index) => {
         const current = flap.getChar();
         const target = targets[index];
         const journey = journeys[index];
@@ -181,7 +278,7 @@ async function flipToWord(targetWord) {
         const { durationMs, easing } = getFlipTiming(journey.currentStep, journey.totalSteps);
         journey.currentStep += 1;
 
-        return delay(index * flapStaggerMs).then(() =>
+        return delay(getFlapStaggerDelay(rowIndex, index)).then(() =>
           flap.flipTo(nextChar(current), durationMs, easing)
         );
       })
@@ -189,33 +286,45 @@ async function flipToWord(targetWord) {
 
     await delay(stepGapMs);
   }
+
+  row.targetText = targetText;
 }
 
-async function cycleWord() {
+async function flipBoardTo(departures) {
+  const rowUpdates = rows.map((row, rowIndex) => {
+    const entry = departures[rowIndex];
+    const targetText = padText(entry.flight, FLIGHT_WIDTH) + padText(entry.destination, DESTINATION_WIDTH);
+    return flipRowToText(row, targetText, rowIndex);
+  });
+
+  await Promise.all(rowUpdates);
+}
+
+async function showDepartures() {
   if (isCycling) {
     return;
   }
 
   isCycling = true;
 
-  const nextIndex = (wordIndex + 1) % words.length;
-  const nextWord = words[nextIndex];
-
-  await flipToWord(nextWord);
-  updateBoardLabel(nextWord);
-  wordIndex = nextIndex;
-
-  isCycling = false;
-}
-
-async function runDemo() {
-  updateBoardLabel(words[wordIndex]);
-
-  while (true) {
-    await delay(pauseAfterWordMs);
-    await cycleWord();
+  try {
+    const departures = departureSets[boardIndex];
+    await flipBoardTo(departures);
+    updateBoardLabel(departures);
+    boardIndex = (boardIndex + 1) % departureSets.length;
+  } finally {
+    isCycling = false;
   }
 }
 
-board.addEventListener('click', cycleWord);
+async function runDemo() {
+  departureBoard.setAttribute('aria-label', 'Departures board');
+
+  while (true) {
+    await delay(pauseAfterBoardMs);
+    await showDepartures();
+  }
+}
+
+departureBoard.addEventListener('click', showDepartures);
 runDemo();
