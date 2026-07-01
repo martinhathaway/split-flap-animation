@@ -5,13 +5,13 @@ const DESTINATION_WIDTH = 16;
 const ROW_COUNT = 6;
 
 const pauseAfterBoardMs = 3500;
-const stepGapMs = 4;
-const flapStaggerMs = 34;
+const stepGapMs = 3;
+const flapStaggerMs = 30;
 const rowStaggerMs = flapStaggerMs / 2;
-const flipDurationMinMs = 15;
-const flipDurationMaxMs = 230;
-const tipDurationMs = 72;
-const minFallDurationMs = 21;
+const flipDurationMinMs = 13;
+const flipDurationMaxMs = 200;
+const tipDurationMs = 64;
+const minFallDurationMs = 18;
 
 const departureSets = [
   [
@@ -202,7 +202,7 @@ function createFlap(char) {
   return flapApi;
 }
 
-function createBlankRow() {
+function createRow(flight, destination) {
   const row = document.createElement('div');
   row.className = 'board-row';
 
@@ -212,38 +212,40 @@ function createBlankRow() {
   const destinationFlaps = document.createElement('div');
   destinationFlaps.className = 'board-row__flaps board-row__flaps--destination';
 
+  const flightText = padText(flight, FLIGHT_WIDTH);
+  const destinationText = padText(destination, DESTINATION_WIDTH);
   const flaps = [];
 
-  for (let index = 0; index < FLIGHT_WIDTH + DESTINATION_WIDTH; index += 1) {
-    const flap = createFlap(BLANK);
-    if (index < FLIGHT_WIDTH) {
-      flightFlaps.appendChild(flap.element);
-    } else {
-      destinationFlaps.appendChild(flap.element);
-    }
+  flightText.split('').forEach((char) => {
+    const flap = createFlap(char);
+    flightFlaps.appendChild(flap.element);
     flaps.push(flap);
-  }
+  });
+
+  destinationText.split('').forEach((char) => {
+    const flap = createFlap(char);
+    destinationFlaps.appendChild(flap.element);
+    flaps.push(flap);
+  });
 
   row.appendChild(flightFlaps);
   row.appendChild(destinationFlaps);
   rowsContainer.appendChild(row);
 
-  const blankRow = padText('', FLIGHT_WIDTH) + padText('', DESTINATION_WIDTH);
-
   return {
     element: row,
     flaps,
-    targetText: blankRow,
+    targetText: flightText + destinationText,
   };
 }
 
-function buildBoard() {
+function buildBoard(departures) {
   rowsContainer.replaceChildren();
-  return Array.from({ length: ROW_COUNT }, () => createBlankRow());
+  return departures.slice(0, ROW_COUNT).map((entry) => createRow(entry.flight, entry.destination));
 }
 
-let rows = buildBoard();
-let boardIndex = 0;
+let rows = buildBoard(departureSets[0]);
+let boardIndex = 1;
 let isCycling = false;
 
 function updateBoardLabel(departures) {
@@ -318,7 +320,7 @@ async function showDepartures() {
 }
 
 async function runDemo() {
-  departureBoard.setAttribute('aria-label', 'Departures board');
+  updateBoardLabel(departureSets[0]);
 
   while (true) {
     await delay(pauseAfterBoardMs);
