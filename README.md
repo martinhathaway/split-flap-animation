@@ -111,6 +111,13 @@ npm run lint
 npm run format
 ```
 
+## Community
+
+- [Contributing](./CONTRIBUTING.md)
+- [Changelog](./CHANGELOG.md)
+- [Security policy](./SECURITY.md)
+- [Code of Conduct](./CODE_OF_CONDUCT.md)
+
 ## License
 
 [MIT](./LICENSE) © Martin Hathaway
