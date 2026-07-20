@@ -20,5 +20,12 @@
       "split-flap-animation/styles.css": ["./src/styles.css"]
     }
   },
-  "include": ["src/**/*", "demo/**/*", "vite.config.ts", "tsup.config.ts"]
+  "include": [
+    "src/**/*",
+    "demo/**/*",
+    "vite.config.ts",
+    "tsup.config.ts",
+    "vitest.config.ts",
+    "eslint.config.js"
+  ]
 }

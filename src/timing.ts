@@ -56,25 +56,28 @@ export function getSpeedFactor(progress: number): number {
 export function getFlipTiming(
   stepIndex: number,
   totalSteps: number,
-  timing: Pick<ResolvedTiming, 'flipDurationMinMs' | 'flipDurationMaxMs'> = DEFAULT_TIMING
+  timing: Pick<
+    ResolvedTiming,
+    "flipDurationMinMs" | "flipDurationMaxMs"
+  > = DEFAULT_TIMING,
 ): { durationMs: number; easing: string } {
   const { flipDurationMinMs, flipDurationMaxMs } = timing;
 
   if (totalSteps <= 1) {
-    return { durationMs: flipDurationMaxMs, easing: 'ease-in-out' };
+    return { durationMs: flipDurationMaxMs, easing: "ease-in-out" };
   }
 
   const progress = stepIndex / (totalSteps - 1);
   const speedFactor = getSpeedFactor(progress);
   const durationMs = Math.round(
-    flipDurationMaxMs - (flipDurationMaxMs - flipDurationMinMs) * speedFactor
+    flipDurationMaxMs - (flipDurationMaxMs - flipDurationMinMs) * speedFactor,
   );
 
-  let easing = 'linear';
+  let easing = "linear";
   if (progress < 0.3) {
-    easing = 'ease-in';
+    easing = "ease-in";
   } else if (progress > 0.7) {
-    easing = 'ease-out';
+    easing = "ease-out";
   }
 
   return { durationMs, easing };
@@ -83,7 +86,10 @@ export function getFlipTiming(
 export function getFlapStaggerDelay(
   rowIndex: number,
   flapIndex: number,
-  timing: Pick<ResolvedTiming, 'flapStaggerMs' | 'rowStaggerMs'> = DEFAULT_TIMING
+  timing: Pick<
+    ResolvedTiming,
+    "flapStaggerMs" | "rowStaggerMs"
+  > = DEFAULT_TIMING,
 ): number {
   return flapIndex * timing.flapStaggerMs + rowIndex * timing.rowStaggerMs;
 }

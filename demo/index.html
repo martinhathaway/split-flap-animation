@@ -1,24 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Split-Flap Animation — Demo</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <main class="stage">
-    <div class="departure-board" aria-live="polite">
-      <header class="departure-board__header">
-        <h1 class="departure-board__title">Departures</h1>
-        <div class="departure-board__labels">
-          <span class="departure-board__label departure-board__label--flight">Flight</span>
-          <span class="departure-board__label departure-board__label--destination">Destination</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Split-Flap Animation — Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <div class="demo">
+        <div
+          class="departure-board"
+          role="button"
+          tabindex="0"
+          aria-live="polite"
+          aria-describedby="board-hint"
+        >
+          <header class="departure-board__header">
+            <h1 class="departure-board__title">Departures</h1>
+            <div class="departure-board__labels">
+              <span
+                class="departure-board__label departure-board__label--flight"
+                >Flight</span
+              >
+              <span
+                class="departure-board__label departure-board__label--destination"
+                >Destination</span
+              >
+            </div>
+          </header>
+          <div class="departure-board__rows"></div>
         </div>
-      </header>
-      <div class="departure-board__rows"></div>
-    </div>
-  </main>
-  <script type="module" src="./demo.ts"></script>
-</body>
+
+        <div class="demo-controls">
+          <p class="demo-controls__hint" id="board-hint">
+            Click or press Enter / Space to advance. Autoplay can be paused.
+          </p>
+          <button
+            type="button"
+            class="demo-controls__pause"
+            aria-pressed="false"
+          >
+            Pause autoplay
+          </button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./demo.ts"></script>
+  </body>
 </html>

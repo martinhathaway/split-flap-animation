@@ -4,7 +4,7 @@ export {
   nextChar,
   padText,
   stepsToTarget,
-} from './charset.js';
+} from "./charset.js";
 
 export {
   DEFAULT_TIMING,
@@ -13,15 +13,17 @@ export {
   getFlipTiming,
   getSpeedFactor,
   resolveTiming,
-} from './timing.js';
-export type { ResolvedTiming, TimingOptions } from './timing.js';
+} from "./timing.js";
+export type { ResolvedTiming, TimingOptions } from "./timing.js";
 
-export { createFlap } from './flap.js';
-export type { Flap, FlapOptions } from './flap.js';
+export { createFlap } from "./flap.js";
+export type { Flap, FlapOptions } from "./flap.js";
 
-export { createSplitFlap, flipToText } from './display.js';
+export { prefersReducedMotion } from "./motion.js";
+
+export { createSplitFlap, flipToText } from "./display.js";
 export type {
   FlipToTextOptions,
   SplitFlapDisplay,
   SplitFlapOptions,
-} from './display.js';
+} from "./display.js";

@@ -3,15 +3,16 @@ import {
   nextChar,
   padText,
   stepsToTarget,
-} from './charset.js';
-import { createFlap, type Flap, type FlapOptions } from './flap.js';
+} from "./charset.js";
+import { createFlap, type Flap, type FlapOptions } from "./flap.js";
+import { prefersReducedMotion } from "./motion.js";
 import {
   delay,
   getFlapStaggerDelay,
   getFlipTiming,
   resolveTiming,
   type TimingOptions,
-} from './timing.js';
+} from "./timing.js";
 
 export interface FlipToTextOptions extends TimingOptions {
   /** Character set used when stepping. Defaults to A–Z and 0–9. */
@@ -26,13 +27,20 @@ export interface FlipToTextOptions extends TimingOptions {
 export async function flipToText(
   flaps: Flap[],
   text: string,
-  options: FlipToTextOptions = {}
+  options: FlipToTextOptions = {},
 ): Promise<void> {
   const charset = options.charset ?? DEFAULT_CHARSET;
   const timing = resolveTiming(options);
   const rowIndex = options.rowIndex ?? 0;
   const targetText = padText(text, flaps.length);
-  const targets = targetText.split('');
+  const targets = targetText.split("");
+
+  if (prefersReducedMotion()) {
+    flaps.forEach((flap, index) => {
+      flap.setChar(targets[index]!);
+    });
+    return;
+  }
 
   const journeys = flaps.map((flap, index) => ({
     totalSteps: stepsToTarget(flap.getChar(), targets[index]!, charset),
@@ -53,14 +61,14 @@ export async function flipToText(
         const { durationMs, easing } = getFlipTiming(
           journey.currentStep,
           journey.totalSteps,
-          timing
+          timing,
         );
         journey.currentStep += 1;
 
         return delay(getFlapStaggerDelay(rowIndex, index, timing)).then(() =>
-          flap.flipTo(nextChar(current, charset), durationMs, easing)
+          flap.flipTo(nextChar(current, charset), durationMs, easing),
         );
-      })
+      }),
     );
 
     await delay(timing.stepGapMs);
@@ -87,13 +95,18 @@ export interface SplitFlapDisplay {
  * Create a horizontal strip of split-flap cells that can animate to new text.
  */
 export function createSplitFlap(options: SplitFlapOptions): SplitFlapDisplay {
-  const { length, text = '', className = '', charset = DEFAULT_CHARSET } = options;
+  const {
+    length,
+    text = "",
+    className = "",
+    charset = DEFAULT_CHARSET,
+  } = options;
   const initial = padText(text, length);
-  const element = document.createElement('div');
-  element.className = ['split-flap', className].filter(Boolean).join(' ');
+  const element = document.createElement("div");
+  element.className = ["split-flap", className].filter(Boolean).join(" ");
 
   const flapOptions: FlapOptions = { ...options, charset };
-  const flaps = initial.split('').map((char) => {
+  const flaps = initial.split("").map((char) => {
     const flap = createFlap(char, flapOptions);
     element.appendChild(flap.element);
     return flap;
@@ -102,7 +115,7 @@ export function createSplitFlap(options: SplitFlapOptions): SplitFlapDisplay {
   return {
     element,
     flaps,
-    getText: () => flaps.map((flap) => flap.getChar()).join(''),
+    getText: () => flaps.map((flap) => flap.getChar()).join(""),
     setText: (nextText, flipOptions = {}) =>
       flipToText(flaps, nextText, { charset, ...options, ...flipOptions }),
   };

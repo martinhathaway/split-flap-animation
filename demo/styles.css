@@ -21,6 +21,13 @@ body {
   perspective: 900px;
 }
 
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
 .departure-board {
   --flap-width: 3.5rem;
   --flap-height: 4.375rem;
@@ -30,6 +37,12 @@ body {
   flex-direction: column;
   gap: 1.25rem;
   cursor: pointer;
+  border-radius: 4px;
+}
+
+.departure-board:focus-visible {
+  outline: 2px solid #e8b923;
+  outline-offset: 8px;
 }
 
 .departure-board__header {
@@ -75,4 +88,51 @@ body {
 
 .board-row__flaps--flight {
   flex: 0 0 calc(7 * var(--flap-width) + 6 * var(--flap-gap));
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.demo-controls__hint {
+  margin: 0;
+  color: #b0b0b0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.demo-controls__pause {
+  appearance: none;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #1c1c1c;
+  color: #f5f5f5;
+  padding: 0.55rem 0.9rem;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.demo-controls__pause:hover {
+  border-color: #888;
+}
+
+.demo-controls__pause:focus-visible {
+  outline: 2px solid #e8b923;
+  outline-offset: 3px;
+}
+
+.demo-controls__pause[aria-pressed="true"] {
+  border-color: #e8b923;
+  color: #e8b923;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .departure-board {
+    cursor: pointer;
+  }
 }
