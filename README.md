@@ -1,25 +1,23 @@
 # Split-Flap Animation
 
-A JavaScript library for split-flap display animations — the mechanical flap boards found in airports and railway stations.
+A lightweight JavaScript library for **split-flap display animations** — the mechanical Solari-style boards you see in airports and railway stations.
 
-## Status
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://martinhathaway.github.io/split-flap-animation/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-Library API extracted into `src/` with a Vite-powered demo. Packaging and docs polish still in progress.
+[**Live demo →**](https://martinhathaway.github.io/split-flap-animation/)
 
-## Development
+![Split-flap departures board demo](./docs/demo.png)
 
-```bash
-npm install
-npm run dev
-```
-
-Build the publishable package:
+## Install
 
 ```bash
-npm run build
+npm install split-flap-animation
 ```
 
-## Usage (preview)
+> Not published to npm yet — until `0.1.0` ships, clone the repo or link locally with `npm link`.
+
+## Quickstart
 
 ```js
 import { createSplitFlap } from 'split-flap-animation';
@@ -31,5 +29,79 @@ const display = createSplitFlap({
 });
 
 document.body.appendChild(display.element);
-await display.setText('GATE 42');
+
+// Animate to a new message
+await display.setText('GATE B42');
 ```
+
+## API
+
+### `createSplitFlap(options)`
+
+Creates a horizontal strip of flap cells.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `length` | `number` | — | Number of character flaps (required) |
+| `text` | `string` | `''` | Initial text (padded/truncated to `length`) |
+| `className` | `string` | `''` | Extra CSS classes on the container |
+| `charset` | `string` | A–Z, 0–9 + blank | Characters the flaps can cycle through |
+| Timing | see below | Solari-like defaults | Flip speed and stagger |
+
+Returns a `SplitFlapDisplay`:
+
+- `element` — mount this in the DOM
+- `flaps` — underlying `Flap` instances
+- `getText()` / `setText(text, options?)` — read or animate text
+
+### `createFlap(char?, options?)`
+
+Creates a single flap cell. Useful when you want full control of layout.
+
+### `flipToText(flaps, text, options?)`
+
+Animates an array of flaps to spell `text` (with stagger). Use this when several displays share one coordinated flip (e.g. flight + destination on one row).
+
+### Timing options
+
+Shared by the helpers above:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `stepGapMs` | `3` | Pause between flip steps |
+| `flapStaggerMs` | `30` | Delay between adjacent flaps |
+| `rowStaggerMs` | `15` | Extra delay per board row |
+| `flipDurationMinMs` | `13` | Fastest mid-spin flip |
+| `flipDurationMaxMs` | `200` | Slowest start/end flip |
+
+## Styles
+
+Import the bundled stylesheet, then optionally override CSS variables on a parent:
+
+```css
+.my-board {
+  --flap-width: 3.5rem;
+  --flap-height: 4.375rem;
+  --flap-gap: 0.2rem;
+  --flap-bg: #1a1a1a;
+  --flap-text: #e8b923;
+}
+```
+
+## Browser support
+
+Modern browsers with **ES modules** and the **Web Animations API** (Chrome, Firefox, Safari, Edge — current versions).
+
+## Development
+
+```bash
+npm install
+npm run dev          # demo with hot reload
+npm run build        # library → dist/
+npm run build:demo   # static demo → demo-dist/
+npm run typecheck
+```
+
+## License
+
+[MIT](./LICENSE) © Martin Hathaway

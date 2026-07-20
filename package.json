@@ -16,7 +16,7 @@
     "type": "git",
     "url": "git+https://github.com/martinhathaway/split-flap-animation.git"
   },
-  "homepage": "https://github.com/martinhathaway/split-flap-animation#readme",
+  "homepage": "https://martinhathaway.github.io/split-flap-animation/",
   "bugs": {
     "url": "https://github.com/martinhathaway/split-flap-animation/issues"
   },
@@ -36,12 +36,15 @@
   },
   "files": [
     "dist",
+    "docs",
     "LICENSE",
     "README.md"
   ],
   "scripts": {
     "dev": "vite",
     "build": "tsup && cp src/styles.css dist/styles.css",
+    "build:demo": "vite build",
+    "preview:demo": "vite preview",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
   },

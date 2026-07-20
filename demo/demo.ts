@@ -132,6 +132,11 @@ function delay(ms: number): Promise<void> {
 async function runDemo(): Promise<void> {
   updateBoardLabel(departureSets[0]!);
 
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('static')) {
+    return;
+  }
+
   while (true) {
     await delay(pauseAfterBoardMs);
     await showDepartures();

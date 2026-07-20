@@ -4,8 +4,12 @@ import { defineConfig } from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
+// GitHub Pages serves project sites under /<repo>/
+const base = process.env.GITHUB_ACTIONS === 'true' ? '/split-flap-animation/' : '/';
+
 export default defineConfig({
   root: 'demo',
+  base,
   resolve: {
     alias: {
       'split-flap-animation/styles.css': path.resolve(rootDir, 'src/styles.css'),
