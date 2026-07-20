@@ -1,5 +1,5 @@
 {
-  "name": "arrivals-board",
+  "name": "split-flap-animation",
   "version": "0.0.0",
   "description": "A JavaScript library for split-flap display animations",
   "type": "module",
@@ -11,8 +11,44 @@
     "solari",
     "flip-board"
   ],
+  "author": "Martin Hathaway",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yourusername/arrivals-board.git"
+    "url": "git+https://github.com/martinhathaway/split-flap-animation.git"
+  },
+  "homepage": "https://github.com/martinhathaway/split-flap-animation#readme",
+  "bugs": {
+    "url": "https://github.com/martinhathaway/split-flap-animation/issues"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsup && cp src/styles.css dist/styles.css",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }

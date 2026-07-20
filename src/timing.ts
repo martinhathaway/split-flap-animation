@@ -1,0 +1,89 @@
+export interface TimingOptions {
+  stepGapMs?: number;
+  flapStaggerMs?: number;
+  rowStaggerMs?: number;
+  flipDurationMinMs?: number;
+  flipDurationMaxMs?: number;
+  tipDurationMs?: number;
+  minFallDurationMs?: number;
+}
+
+export interface ResolvedTiming {
+  stepGapMs: number;
+  flapStaggerMs: number;
+  rowStaggerMs: number;
+  flipDurationMinMs: number;
+  flipDurationMaxMs: number;
+  tipDurationMs: number;
+  minFallDurationMs: number;
+}
+
+export const DEFAULT_TIMING: ResolvedTiming = {
+  stepGapMs: 3,
+  flapStaggerMs: 30,
+  rowStaggerMs: 15,
+  flipDurationMinMs: 13,
+  flipDurationMaxMs: 200,
+  tipDurationMs: 64,
+  minFallDurationMs: 18,
+};
+
+export function resolveTiming(options: TimingOptions = {}): ResolvedTiming {
+  return {
+    ...DEFAULT_TIMING,
+    ...options,
+    rowStaggerMs:
+      options.rowStaggerMs ??
+      (options.flapStaggerMs !== undefined
+        ? options.flapStaggerMs / 2
+        : DEFAULT_TIMING.rowStaggerMs),
+  };
+}
+
+export function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function getSpeedFactor(progress: number): number {
+  if (progress <= 0.5) {
+    const t = progress * 2;
+    return t ** 0.45;
+  }
+
+  return Math.sin(progress * Math.PI) ** 2;
+}
+
+export function getFlipTiming(
+  stepIndex: number,
+  totalSteps: number,
+  timing: Pick<ResolvedTiming, 'flipDurationMinMs' | 'flipDurationMaxMs'> = DEFAULT_TIMING
+): { durationMs: number; easing: string } {
+  const { flipDurationMinMs, flipDurationMaxMs } = timing;
+
+  if (totalSteps <= 1) {
+    return { durationMs: flipDurationMaxMs, easing: 'ease-in-out' };
+  }
+
+  const progress = stepIndex / (totalSteps - 1);
+  const speedFactor = getSpeedFactor(progress);
+  const durationMs = Math.round(
+    flipDurationMaxMs - (flipDurationMaxMs - flipDurationMinMs) * speedFactor
+  );
+
+  let easing = 'linear';
+  if (progress < 0.3) {
+    easing = 'ease-in';
+  } else if (progress > 0.7) {
+    easing = 'ease-out';
+  }
+
+  return { durationMs, easing };
+}
+
+export function getFlapStaggerDelay(
+  rowIndex: number,
+  flapIndex: number,
+  timing: Pick<ResolvedTiming, 'flapStaggerMs' | 'rowStaggerMs'> = DEFAULT_TIMING
+): number {
+  return flapIndex * timing.flapStaggerMs + rowIndex * timing.rowStaggerMs;
+}
