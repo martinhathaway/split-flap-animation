@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- Temporary visual check. Safe to delete. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Split-flap review (temporary)</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #111;
+        color: #f5f5f5;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      main {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        perspective: 900px;
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        max-width: 46rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+
+      p {
+        margin: 0;
+        color: #b0b0b0;
+        line-height: 1.45;
+      }
+
+      #readout {
+        color: #e8b923;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      button {
+        appearance: none;
+        border: 1px solid #555;
+        border-radius: 4px;
+        background: #1c1c1c;
+        color: #f5f5f5;
+        padding: 0.55rem 0.9rem;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:hover {
+        border-color: #888;
+      }
+
+      button:focus-visible {
+        outline: 2px solid #e8b923;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="panel">
+        <h1>Temporary review</h1>
+        <p>
+          Watch the cascade, then try each button. Hello maps lowercase onto the
+          board. Hello! turns the exclamation into a blank cell. Clear should
+          flip the letters away rather than hiding them at the start.
+        </p>
+        <div id="board"></div>
+        <p id="readout"></p>
+        <div class="actions">
+          <button type="button" data-text="hello">Hello</button>
+          <button type="button" data-text="GATE B42">Gate B42</button>
+          <button type="button" data-text="HELLO!">Hello!</button>
+          <button type="button" data-text="">Clear</button>
+        </div>
+      </div>
+    </main>
+    <script type="module">
+      import { createSplitFlap } from "split-flap-animation";
+      import "split-flap-animation/styles.css";
+
+      const board = document.querySelector("#board");
+      const readout = document.querySelector("#readout");
+      const display = createSplitFlap({
+        length: 12,
+        text: "READY",
+      });
+
+      board.appendChild(display.element);
+
+      const showReadout = () => {
+        readout.textContent = `Settled text: ${JSON.stringify(display.getText())}`;
+      };
+
+      showReadout();
+
+      let busy = false;
+      for (const button of document.querySelectorAll("[data-text]")) {
+        button.addEventListener("click", async () => {
+          if (busy) return;
+          busy = true;
+          try {
+            await display.setText(button.dataset.text ?? "");
+            showReadout();
+          } finally {
+            busy = false;
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

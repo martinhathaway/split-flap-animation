@@ -3,12 +3,42 @@ export const BLANK = " ";
 /** Default Solari-style character set: blank, A–Z, then 0–9. */
 export const DEFAULT_CHARSET = ` ${"ABCDEFGHIJKLMNOPQRSTUVWXYZ"}1234567890`;
 
+/**
+ * Map one character onto `charset`.
+ * An exact match wins, then a single-character uppercase match, then blank.
+ */
+export function resolveGlyph(
+  char: string,
+  charset: string = DEFAULT_CHARSET,
+): string {
+  if (char.length === 1 && charset.includes(char)) {
+    return char;
+  }
+
+  if (char.length === 1) {
+    const upper = char.toUpperCase();
+    if (upper.length === 1 && charset.includes(upper)) {
+      return upper;
+    }
+  }
+
+  return BLANK;
+}
+
 export function padText(
   text: string,
   width: number,
   blank: string = BLANK,
+  charset: string = DEFAULT_CHARSET,
 ): string {
-  return text.toUpperCase().padEnd(width, blank).slice(0, width);
+  let padded = "";
+
+  for (let index = 0; index < width; index += 1) {
+    const source = index < text.length ? text.charAt(index) : blank;
+    padded += resolveGlyph(source, charset);
+  }
+
+  return padded;
 }
 
 export function nextChar(

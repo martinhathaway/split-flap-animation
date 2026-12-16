@@ -54,9 +54,10 @@ const departureSets: Departure[][] = [
 const rowsContainer = document.querySelector(
   ".departure-board__rows",
 ) as HTMLElement;
-const departureBoard = document.querySelector(
-  ".departure-board",
-) as HTMLElement;
+const boardStatus = document.querySelector("#board-status") as HTMLElement;
+const nextButton = document.querySelector(
+  ".demo-controls__next",
+) as HTMLButtonElement;
 const pauseButton = document.querySelector(
   ".demo-controls__pause",
 ) as HTMLButtonElement;
@@ -107,10 +108,7 @@ function updateBoardLabel(departures: Departure[]): void {
   const summary = departures
     .map((entry) => `${entry.flight} to ${entry.destination}`)
     .join(", ");
-  departureBoard.setAttribute(
-    "aria-label",
-    `Departures board showing ${summary}. Activate to show the next set.`,
-  );
+  boardStatus.textContent = `Departures board showing ${summary}.`;
 }
 
 function syncPauseButton(): void {
@@ -170,16 +168,8 @@ async function runDemo(): Promise<void> {
   }
 }
 
-function onBoardActivate(event: Event): void {
-  event.preventDefault();
+nextButton.addEventListener("click", () => {
   void showDepartures();
-}
-
-departureBoard.addEventListener("click", onBoardActivate);
-departureBoard.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" || event.key === " ") {
-    onBoardActivate(event);
-  }
 });
 
 pauseButton.addEventListener("click", () => {

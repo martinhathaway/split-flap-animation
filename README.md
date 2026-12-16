@@ -41,13 +41,13 @@ await display.setText("GATE B42");
 
 Creates a horizontal strip of flap cells.
 
-| Option      | Type      | Default              | Description                                 |
-| ----------- | --------- | -------------------- | ------------------------------------------- |
-| `length`    | `number`  | —                    | Number of character flaps (required)        |
-| `text`      | `string`  | `''`                 | Initial text (padded/truncated to `length`) |
-| `className` | `string`  | `''`                 | Extra CSS classes on the container          |
-| `charset`   | `string`  | A–Z, 0–9 + blank     | Characters the flaps can cycle through      |
-| Timing      | see below | Solari-like defaults | Flip speed and stagger                      |
+| Option      | Type      | Default              | Description                                                                |
+| ----------- | --------- | -------------------- | -------------------------------------------------------------------------- |
+| `length`    | `number`  | —                    | Number of character flaps (required)                                       |
+| `text`      | `string`  | `''`                 | Initial text (padded/truncated to `length`)                                |
+| `className` | `string`  | `''`                 | Extra CSS classes on the container                                         |
+| `charset`   | `string`  | A–Z, 0–9 + blank     | Glyphs the flaps can show. Other letters try uppercase, then become blank. |
+| Timing      | see below | Solari-like defaults | Flip speed and stagger                                                     |
 
 Returns a `SplitFlapDisplay`:
 
@@ -67,13 +67,17 @@ Animates an array of flaps to spell `text` (with stagger). Use this when several
 
 Shared by the helpers above:
 
-| Option              | Default | Description                  |
-| ------------------- | ------- | ---------------------------- |
-| `stepGapMs`         | `3`     | Pause between flip steps     |
-| `flapStaggerMs`     | `30`    | Delay between adjacent flaps |
-| `rowStaggerMs`      | `15`    | Extra delay per board row    |
-| `flipDurationMinMs` | `13`    | Fastest mid-spin flip        |
-| `flipDurationMaxMs` | `200`   | Slowest start/end flip       |
+| Option              | Default | Description                                                    |
+| ------------------- | ------- | -------------------------------------------------------------- |
+| `stepGapMs`         | `3`     | Pause between flip steps                                       |
+| `flapStaggerMs`     | `30`    | Delay between adjacent flaps                                   |
+| `rowStaggerMs`      | `15`    | Extra delay per board row                                      |
+| `flipDurationMinMs` | `13`    | Fastest mid-spin flip. This is the total length of that flip.  |
+| `flipDurationMaxMs` | `200`   | Slowest start/end flip. This is the total length of that flip. |
+| `tipDurationMs`     | `64`    | Tip length at the slowest flip. Shorter flips scale it down.   |
+| `minFallDurationMs` | `18`    | Minimum fall length, used only when it still fits in the flip. |
+
+`flipDurationMinMs` and `flipDurationMaxMs` are the full time of one flap turn (tip plus fall). A character the charset cannot show becomes a blank, and the animation still resolves.
 
 ## Styles
 
@@ -91,8 +95,10 @@ Import the bundled stylesheet, then optionally override CSS variables on a paren
 
 ## Accessibility
 
+- Each flap exposes one accessible name. The split faces are hidden from assistive technology.
+- A strip exposes the full text as a single name and hides its flaps from the accessibility tree.
 - Flips respect `prefers-reduced-motion: reduce` (instant character updates, no spin).
-- The demo board is keyboard-activatable (Enter / Space) and includes a pause control for autoplay.
+- The demo announces the board through a polite live region. Next departures and pause are buttons.
 
 ## Browser support
 

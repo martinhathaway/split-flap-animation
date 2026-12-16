@@ -44,6 +44,46 @@ export function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Split one requested flip into a tip and a fall that sum to `durationMs`.
+ * The tip keeps its share of `tipDurationMs / flipDurationMaxMs`.
+ * `minFallDurationMs` applies only when the requested duration can still
+ * leave at least 1ms for the tip.
+ */
+export function splitFlipDuration(
+  durationMs: number,
+  timing: Pick<
+    ResolvedTiming,
+    "tipDurationMs" | "minFallDurationMs" | "flipDurationMaxMs"
+  > = DEFAULT_TIMING,
+): { tipMs: number; fallMs: number } {
+  const total = Math.max(0, Math.round(durationMs));
+  if (total === 0) {
+    return { tipMs: 0, fallMs: 0 };
+  }
+
+  const reference = Math.max(timing.flipDurationMaxMs, 1);
+  const tipRatio = Math.min(
+    0.85,
+    Math.max(0, timing.tipDurationMs) / reference,
+  );
+  let tipMs = Math.round(total * tipRatio);
+  let fallMs = total - tipMs;
+
+  const minFall = timing.minFallDurationMs;
+  if (minFall > 0 && fallMs < minFall && total - minFall >= 1) {
+    fallMs = minFall;
+    tipMs = total - fallMs;
+  }
+
+  if (tipMs < 0) {
+    tipMs = 0;
+    fallMs = total;
+  }
+
+  return { tipMs, fallMs };
+}
+
 export function getSpeedFactor(progress: number): number {
   if (progress <= 0.5) {
     const t = progress * 2;

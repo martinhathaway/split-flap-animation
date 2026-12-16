@@ -4,6 +4,7 @@ import {
   DEFAULT_CHARSET,
   nextChar,
   padText,
+  resolveGlyph,
   stepsToTarget,
 } from "../src/charset.js";
 
@@ -14,6 +15,24 @@ describe("padText", () => {
 
   it("truncates when longer than width", () => {
     expect(padText("TOOLONG", 4)).toBe("TOOL");
+  });
+
+  it("maps lowercase letters and turns unknown glyphs into blanks", () => {
+    expect(padText("hi!", 4)).toBe("HI  ");
+    expect(padText("hello", 5)).toBe("HELLO");
+  });
+
+  it("keeps lowercase glyphs that the charset can show", () => {
+    expect(padText("Ab", 3, BLANK, "abc")).toBe(" b ");
+  });
+});
+
+describe("resolveGlyph", () => {
+  it("prefers an exact match, then uppercase, then blank", () => {
+    expect(resolveGlyph("A")).toBe("A");
+    expect(resolveGlyph("q")).toBe("Q");
+    expect(resolveGlyph("!")).toBe(BLANK);
+    expect(resolveGlyph("b", "abc")).toBe("b");
   });
 });
 

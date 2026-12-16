@@ -1,7 +1,8 @@
-import { BLANK, DEFAULT_CHARSET } from "./charset.js";
+import { BLANK, DEFAULT_CHARSET, resolveGlyph } from "./charset.js";
 import { prefersReducedMotion } from "./motion.js";
 import {
   resolveTiming,
+  splitFlipDuration,
   type ResolvedTiming,
   type TimingOptions,
 } from "./timing.js";
@@ -18,6 +19,10 @@ export interface Flap {
   flipTo(toChar: string, durationMs?: number, easing?: string): Promise<void>;
 }
 
+function flapName(char: string): string {
+  return char === BLANK ? "blank" : char;
+}
+
 function setFlapChar(
   parts: {
     element: HTMLElement;
@@ -30,6 +35,7 @@ function setFlapChar(
 ): void {
   const isBlank = char === BLANK;
   parts.element.classList.toggle("flap--blank", isBlank);
+  parts.element.setAttribute("aria-label", flapName(char));
 
   const display = isBlank ? "" : char;
   parts.staticTop.textContent = display;
@@ -47,14 +53,15 @@ export function createFlap(
 
   const flap = document.createElement("div");
   flap.className = "flap";
+  flap.setAttribute("role", "img");
   flap.innerHTML = `
-    <div class="flap-half flap-static flap-top">
+    <div class="flap-half flap-static flap-top" aria-hidden="true">
       <span class="flap-char"></span>
     </div>
-    <div class="flap-half flap-static flap-bottom">
+    <div class="flap-half flap-static flap-bottom" aria-hidden="true">
       <span class="flap-char"></span>
     </div>
-    <div class="flap-flipper">
+    <div class="flap-flipper" aria-hidden="true">
       <div class="flap-face flap-face-front">
         <span class="flap-char"></span>
       </div>
@@ -87,7 +94,7 @@ export function createFlap(
     flipperBack,
   };
   let isFlipping = false;
-  let currentChar = charset.includes(char) ? char : BLANK;
+  let currentChar = resolveGlyph(char, charset);
 
   setFlapChar(parts, currentChar);
 
@@ -120,7 +127,9 @@ export function createFlap(
       const fromDisplay = fromChar === BLANK ? "" : fromChar;
       const toDisplay = toChar === BLANK ? "" : toChar;
 
-      flap.classList.toggle("flap--blank", toChar === BLANK);
+      if (fromChar === BLANK) {
+        flap.classList.remove("flap--blank");
+      }
       flipperFront.textContent = fromDisplay;
       flipperBack.textContent = toDisplay;
       staticTop.textContent = toDisplay;
@@ -128,14 +137,11 @@ export function createFlap(
       flipper.getAnimations().forEach((animation) => animation.cancel());
       flipper.style.transform = "rotateX(0deg)";
 
-      const fallDurationMs = Math.max(
-        timing.minFallDurationMs,
-        durationMs - timing.tipDurationMs,
-      );
+      const { tipMs, fallMs } = splitFlipDuration(durationMs, timing);
 
       const tipAnimation = flipper.animate(
         [{ transform: "rotateX(0deg)" }, { transform: "rotateX(-90deg)" }],
-        { duration: timing.tipDurationMs, easing: "ease-in", fill: "forwards" },
+        { duration: tipMs, easing: "ease-in", fill: "forwards" },
       );
 
       return tipAnimation.finished
@@ -146,7 +152,7 @@ export function createFlap(
                 { transform: "rotateX(-90deg)" },
                 { transform: "rotateX(-180deg)" },
               ],
-              { duration: fallDurationMs, easing, fill: "forwards" },
+              { duration: fallMs, easing, fill: "forwards" },
             ).finished,
         )
         .then(() => {

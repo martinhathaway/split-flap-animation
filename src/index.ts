@@ -3,6 +3,7 @@ export {
   DEFAULT_CHARSET,
   nextChar,
   padText,
+  resolveGlyph,
   stepsToTarget,
 } from "./charset.js";
 

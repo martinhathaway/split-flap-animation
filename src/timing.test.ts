@@ -5,6 +5,7 @@ import {
   getFlipTiming,
   getSpeedFactor,
   resolveTiming,
+  splitFlipDuration,
 } from "../src/timing.js";
 
 describe("resolveTiming", () => {
@@ -47,6 +48,24 @@ describe("getFlipTiming", () => {
     expect(start.easing).toBe("ease-in");
     expect(middle.durationMs).toBeLessThan(start.durationMs);
     expect(end.easing).toBe("ease-out");
+  });
+});
+
+describe("splitFlipDuration", () => {
+  it("keeps the default slow flip as a 64ms tip and a 136ms fall", () => {
+    expect(splitFlipDuration(DEFAULT_TIMING.flipDurationMaxMs)).toEqual({
+      tipMs: DEFAULT_TIMING.tipDurationMs,
+      fallMs: DEFAULT_TIMING.flipDurationMaxMs - DEFAULT_TIMING.tipDurationMs,
+    });
+  });
+
+  it("makes a short flip last exactly as long as requested", () => {
+    const split = splitFlipDuration(DEFAULT_TIMING.flipDurationMinMs);
+    expect(split.tipMs + split.fallMs).toBe(DEFAULT_TIMING.flipDurationMinMs);
+  });
+
+  it("applies the fall floor only when the requested duration can hold it", () => {
+    expect(splitFlipDuration(20)).toEqual({ tipMs: 2, fallMs: 18 });
   });
 });
 
